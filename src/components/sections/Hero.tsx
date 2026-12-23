@@ -1,10 +1,9 @@
-import React from 'react';
 import { Linkedin, Github, Twitter, Download, ArrowDown } from 'lucide-react';
 import TypedText from '../ui/TypedText';
 
 const Hero = () => {
   const socialLinks = [
-    { href: 'http://linkedin.com/in/Surafel-Diriba', icon: Linkedin, label: 'LinkedIn' },
+    { href: 'https://linkedin.com/in/Surafel-Diriba', icon: Linkedin, label: 'LinkedIn' },
     { href: 'https://github.com/DevSurafel/', icon: Github, label: 'GitHub' },
     { href: 'https://x.com/SurafelDiriba1', icon: Twitter, label: 'Twitter' },
   ];
@@ -59,6 +58,7 @@ const Hero = () => {
           <a
             href="/assets/resume/Surafel_Resume.pdf"
             target="_blank"
+            rel="noopener noreferrer"
             className="btn-secondary inline-flex items-center justify-center gap-2"
           >
             <Download className="w-4 h-4" />

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface TypedTextProps {
   strings: string[];
@@ -15,22 +15,22 @@ const TypedText = ({ strings, typeSpeed = 80, backSpeed = 40, backDelay = 1500 }
   useEffect(() => {
     const currentString = strings[stringIndex];
     
+    const fullyTyped = !isDeleting && text === currentString;
+    // One timer per step, always cleared on re-render, so pauses never stack up.
+    const delay = fullyTyped ? backDelay : isDeleting ? backSpeed : typeSpeed;
+
     const timeout = setTimeout(() => {
-      if (!isDeleting) {
-        if (text.length < currentString.length) {
-          setText(currentString.slice(0, text.length + 1));
-        } else {
-          setTimeout(() => setIsDeleting(true), backDelay);
-        }
+      if (fullyTyped) {
+        setIsDeleting(true);
+      } else if (!isDeleting) {
+        setText(currentString.slice(0, text.length + 1));
+      } else if (text.length > 0) {
+        setText(text.slice(0, -1));
       } else {
-        if (text.length > 0) {
-          setText(text.slice(0, -1));
-        } else {
-          setIsDeleting(false);
-          setStringIndex((prev) => (prev + 1) % strings.length);
-        }
+        setIsDeleting(false);
+        setStringIndex((prev) => (prev + 1) % strings.length);
       }
-    }, isDeleting ? backSpeed : typeSpeed);
+    }, delay);
 
     return () => clearTimeout(timeout);
   }, [text, isDeleting, stringIndex, strings, typeSpeed, backSpeed, backDelay]);
@@ -38,7 +38,7 @@ const TypedText = ({ strings, typeSpeed = 80, backSpeed = 40, backDelay = 1500 }
   return (
     <span className="text-primary font-semibold">
       {text}
-      <span className="text-primary/60">|</span>
+      <span className="text-primary/60 animate-pulse" aria-hidden="true">|</span>
     </span>
   );
 };

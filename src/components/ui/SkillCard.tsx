@@ -1,4 +1,3 @@
-import React from 'react';
 
 interface Skill {
   name: string;
@@ -12,7 +11,7 @@ interface SkillCardProps {
 
 const SkillCard = ({ skill }: SkillCardProps) => {
   return (
-    <div className="flex flex-col items-center justify-center p-3 rounded-lg bg-secondary/50 border border-border transition-colors duration-200 hover:border-primary/30 group">
+    <div title={skill.tooltip} className="flex flex-col items-center justify-center p-3 rounded-lg bg-secondary/50 border border-border transition-colors duration-200 hover:border-primary/30 group">
       <img
         src={skill.image}
         alt={skill.name}
