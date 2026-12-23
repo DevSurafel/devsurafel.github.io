@@ -1,4 +1,4 @@
-import { Linkedin, Github, Twitter, ArrowUp } from 'lucide-react';
+import { Linkedin, Github, ArrowUp } from 'lucide-react';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -6,7 +6,6 @@ const Footer = () => {
   const socialLinks = [
     { href: 'https://linkedin.com/in/Surafel-Diriba', icon: Linkedin, label: 'LinkedIn' },
     { href: 'https://github.com/DevSurafel/', icon: Github, label: 'GitHub' },
-    { href: 'https://x.com/SurafelDiriba1', icon: Twitter, label: 'Twitter' },
   ];
 
   return (

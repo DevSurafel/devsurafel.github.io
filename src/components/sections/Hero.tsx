@@ -1,11 +1,10 @@
-import { Linkedin, Github, Twitter, Download, ArrowDown } from 'lucide-react';
+import { Linkedin, Github, Download, ArrowDown } from 'lucide-react';
 import TypedText from '../ui/TypedText';
 
 const Hero = () => {
   const socialLinks = [
     { href: 'https://linkedin.com/in/Surafel-Diriba', icon: Linkedin, label: 'LinkedIn' },
     { href: 'https://github.com/DevSurafel/', icon: Github, label: 'GitHub' },
-    { href: 'https://x.com/SurafelDiriba1', icon: Twitter, label: 'Twitter' },
   ];
 
   return (
