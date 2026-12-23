@@ -1,4 +1,3 @@
-import React from 'react';
 import SectionWrapper from '../ui/SectionWrapper';
 import { GraduationCap, Code, Brain, Rocket } from 'lucide-react';
 

@@ -1,13 +1,21 @@
 {
-  "name": "your-project-name",
+  "name": "devsurafel-portfolio",
   "private": true,
   "version": "0.0.0",
+  "description": "Personal portfolio of Surafel Diriba (React + TypeScript + Vite + Tailwind)",
+  "author": "Surafel Diriba (https://github.com/DevSurafel)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DevSurafel/devsurafel.github.io.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "lint": "npm run typecheck"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.87.1",
@@ -17,6 +25,8 @@
     "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react-swc": "^3.5.0",
     "autoprefixer": "^10.4.18",
     "lovable-tagger": "^1.1.13",
@@ -26,4 +36,3 @@
     "vite": "^7.2.7"
   }
 }
-
