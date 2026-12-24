@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Link page for buttons on GitHub: reports the click, then opens the real link.
+     Example: /go/?to=resume&from=github. Only the links listed below can be opened. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Opening… | Surafel Diriba</title>
+    <style>
+      :root { color-scheme: light dark; }
+      body { font: 16px/1.6 system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <p>
+      Opening… If nothing happens, choose a link:<br />
+      <a data-to="resume" data-event="Resume" href="/assets/resume/Surafel_Resume.pdf">Résumé</a> ·
+      <a data-to="linkedin" data-event="LinkedIn" href="https://linkedin.com/in/surafel-diriba">LinkedIn</a> ·
+      <a data-to="defilance-demo" data-event="Live Demo" href="https://de-fi-lance-beta.vercel.app">DeFiLance demo</a> ·
+      <a data-to="home" href="/">Portfolio</a>
+    </p>
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var links = Array.prototype.slice.call(document.querySelectorAll('a[data-to]'));
+        var link = links.filter(function (a) { return a.dataset.to === params.get('to'); })[0] || links[links.length - 1];
+        var excluded = false;
+        try { excluded = localStorage.getItem('umami.disabled') !== null; } catch (e) {}
+        if (link.dataset.event && !excluded && !navigator.webdriver && location.hostname === 'devsurafel.github.io') {
+          try {
+            // keepalive lets the request finish after the page has moved on.
+            fetch('https://gwilenqogmdwykjuvbzs.supabase.co/functions/v1/notify-visit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain' },
+              body: JSON.stringify({ event: link.dataset.event, from: (params.get('from') || 'link').slice(0, 30) }),
+              keepalive: true
+            }).catch(function () {});
+          } catch (e) {}
+        }
+        location.replace(link.href);
+      })();
+    </script>
+  </body>
+</html>

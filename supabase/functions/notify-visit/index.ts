@@ -5,7 +5,7 @@
  * limit repeated requests. It is never logged, stored or sent to Telegram.
  */
 const ALLOWED_ORIGIN = "https://devsurafel.github.io";
-const EVENTS = new Set(["visit", "Resume", "GitHub", "LinkedIn", "Send Message"]);
+const EVENTS = new Set(["visit", "Resume", "GitHub", "LinkedIn", "Send Message", "Live Demo"]);
 const MAX_BODY = 2000;
 const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT_PER_VISITOR = 12;
@@ -174,6 +174,7 @@ const sendSummaryIfDue = async (now: number): Promise<"sent" | "not due"> => {
       `📄 Resume clicks: ${clicks("Resume")}`,
       `🐙 GitHub clicks: ${clicks("GitHub")}`,
       `💼 LinkedIn clicks: ${clicks("LinkedIn")}`,
+      `🚀 Live demo clicks: ${clicks("Live Demo")}`,
       `✉️ Contact messages: ${messages.length}`,
     ].filter((line, i, all) => line || (i > 0 && all[i - 1])).join("\n");
     if (!(await sendTelegram(text))) throw new Error("Summary was not delivered");
@@ -244,6 +245,13 @@ const handler = async (req: Request): Promise<Response> => {
       `🔗 From: ${esc(referrer) || "direct link or unknown"}`,
       campaign && `🏷 Link tag: <b>${esc(campaign)}</b>`,
     ].filter(Boolean).join("\n");
+  } else if (/^[a-z0-9-]{1,30}$/.test(String(data.from))) {
+    // Opened through the /go/ link page, for example from a button on GitHub.
+    const from = String(data.from);
+    const { country, region, city } = await lookUpLocation(ip);
+    const place = [...new Set([city, region, country])].filter(Boolean).join(", ") || "Unknown";
+    Object.assign(record, { country: country || null, city: city || null, campaign: from });
+    text = `👆 Someone opened your <b>${data.event}</b> from <b>${from}</b>\n📍 ${esc(place)}\n💻 ${esc(device)}`;
   } else {
     text = `👆 Visitor ${tag} clicked <b>${data.event}</b>`;
   }
