@@ -4,6 +4,7 @@ import { Phone, Mail, Github, Linkedin, Send, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 const CONTACT_EMAIL = 'surafelbirha@gmail.com';
+const CONTACT_URL: string = import.meta.env.VITE_CONTACT_URL || '';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const contactInfo = [
@@ -30,8 +31,8 @@ const Contact = () => {
       return;
     }
 
-    // The contact backend is optional: without Supabase env vars, fall back to the visitor's mail client.
-    if (!supabase) {
+    // The contact backend is optional: without its env vars, fall back to the visitor's mail client.
+    if (!CONTACT_URL && !supabase) {
       const subject = encodeURIComponent(`Portfolio contact from ${name}`);
       const body = encodeURIComponent(`${message}\n\n${name} <${email}>`);
       window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
@@ -40,11 +41,19 @@ const Contact = () => {
 
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.functions.invoke('send-contact-email', {
-        body: { name, email, message },
-      });
-
-      if (error) throw error;
+      if (CONTACT_URL) {
+        const res = await fetch(CONTACT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, message }),
+        });
+        if (!res.ok) throw new Error(`Contact service returned HTTP ${res.status}`);
+      } else if (supabase) {
+        const { error } = await supabase.functions.invoke('send-contact-email', {
+          body: { name, email, message },
+        });
+        if (error) throw error;
+      }
 
       setStatus({ type: 'success', message: 'Message sent successfully! I will get back to you soon.' });
       setFormData({ name: '', email: '', message: '' });

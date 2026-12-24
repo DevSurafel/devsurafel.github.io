@@ -1,19 +1,37 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
-const SUPABASE_URL = Deno.env.get("EXTERNAL_SUPABASE_URL");
-const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("EXTERNAL_SUPABASE_SERVICE_ROLE_KEY");
+const SUPABASE_URL = Deno.env.get("EXTERNAL_SUPABASE_URL") ?? Deno.env.get("SUPABASE_URL");
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("EXTERNAL_SUPABASE_SERVICE_ROLE_KEY") ??
+  Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const CONTACT_TO_EMAIL = Deno.env.get("CONTACT_TO_EMAIL") ?? "officialsuraphel@gmail.com";
 
+const TELEGRAM_BOT_TOKEN = Deno.env.get("PORTFOLIO_TELEGRAM_BOT_TOKEN");
+const TELEGRAM_CHAT_ID = Deno.env.get("PORTFOLIO_TELEGRAM_CHAT_ID");
+const ALLOWED_ORIGIN = "https://devsurafel.github.io";
+
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 const LIMITS = { name: 100, email: 254, message: 5000 };
+
+// Best effort: kept in memory, so it resets when the function restarts.
+const WINDOW_MS = 10 * 60 * 1000;
+const hits = new Map<string, number[]>();
+const overLimit = (key: string, limit: number) => {
+  const now = Date.now();
+  const recent = (hits.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= limit) return true;
+  recent.push(now);
+  if (hits.size > 5000) hits.clear();
+  hits.set(key, recent);
+  return false;
+};
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface ContactEmailRequest {
@@ -57,12 +75,29 @@ const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
-  if (req.method !== "POST") {
+  if (req.method !== "POST" && req.method !== "GET") {
     return json({ error: "Method not allowed" }, 405);
   }
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     console.error("EXTERNAL_SUPABASE_URL / EXTERNAL_SUPABASE_SERVICE_ROLE_KEY are not configured");
     return json({ error: "Contact service is not configured" }, 500);
+  }
+
+  // GET is a health check: one tiny query, which also stops the free project from being paused.
+  if (req.method === "GET") {
+    if (overLimit("health", 20)) return json({ error: "Too many requests" }, 429);
+    const { error } = await createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+      .from("contact_messages").select("id").limit(1);
+    if (error) console.error("Health check failed:", error.message);
+    return json({ ok: !error }, error ? 500 : 200);
+  }
+
+  if (req.headers.get("origin") !== ALLOWED_ORIGIN) {
+    return json({ error: "Not allowed" }, 403);
+  }
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  if (overLimit(`ip:${ip}`, 5) || overLimit("total", 30)) {
+    return json({ error: "Too many messages, please try again later" }, 429);
   }
 
   let payload: unknown;
@@ -93,10 +128,28 @@ const handler = async (req: Request): Promise<Response> => {
       throw new Error("Failed to save message");
     }
 
-    // E-mail notification is best effort: the message is already stored.
-    if (!RESEND_API_KEY) {
-      console.warn("RESEND_API_KEY not set, skipping e-mail notification");
-    } else {
+    // Notifications are best effort: the message is already stored.
+    if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
+      try {
+        const short = message.length > 3000 ? `${message.slice(0, 3000)}…` : message;
+        const res = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            chat_id: TELEGRAM_CHAT_ID,
+            text: `✉️ New message from your portfolio\n\nName: ${name}\nEmail: ${email}\n\n${short}`,
+            link_preview_options: { is_disabled: true },
+          }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!res.ok) console.error("Telegram refused the message, HTTP", res.status);
+      } catch {
+        // The error can contain the request URL, which holds the token, so it isn't logged.
+        console.error("Could not reach Telegram");
+      }
+    }
+
+    if (RESEND_API_KEY) {
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -132,4 +185,4 @@ const handler = async (req: Request): Promise<Response> => {
   }
 };
 
-serve(handler);
+Deno.serve(handler);

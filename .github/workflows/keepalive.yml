@@ -1,0 +1,17 @@
+name: Keep Supabase awake
+
+# Free Supabase projects are paused after a week with too few database requests.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Make one small database request
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 30 https://gwilenqogmdwykjuvbzs.supabase.co/functions/v1/send-contact-email
