@@ -41,7 +41,6 @@ export const projects: Project[] = [
     tools: ['React', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Solidity', 'Hardhat', 'Ethers.js', 'Polygon'],
     category: 'web',
     featured: true,
-    liveUrl: 'https://de-fi-lance-beta.vercel.app',
     sourceUrl: `${GITHUB}/defilance`,
   },
   {
