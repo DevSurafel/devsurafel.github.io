@@ -73,7 +73,7 @@ const lookUpLocation = async (ip: string) => {
   }
 };
 
-export const handler = async (req: Request): Promise<Response> => {
+const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") return reply(204);
   if (req.method !== "POST") return reply(405);
   if (req.headers.get("origin") !== ALLOWED_ORIGIN) return reply(403);
@@ -139,4 +139,4 @@ export const handler = async (req: Request): Promise<Response> => {
   return reply(204);
 };
 
-if (import.meta.main) Deno.serve(handler);
+Deno.serve(handler);
