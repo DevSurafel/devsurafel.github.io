@@ -20,6 +20,7 @@ const Footer = () => {
               rel="noopener noreferrer"
               className="social-icon"
               aria-label={link.label}
+              data-umami-event={link.label}
             >
               <link.icon className="w-4 h-4" />
             </a>

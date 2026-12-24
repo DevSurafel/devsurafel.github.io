@@ -43,6 +43,7 @@ const Projects = () => {
       <div className="mt-8 text-center">
         <a
           href="https://github.com/DevSurafel?tab=repositories"
+          data-umami-event="GitHub"
           target="_blank"
           rel="noopener noreferrer"
           className="btn-secondary inline-flex items-center gap-2"

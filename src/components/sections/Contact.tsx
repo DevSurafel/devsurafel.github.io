@@ -9,8 +9,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const contactInfo = [
   { icon: Phone, label: 'Phone', value: '+91 7069717408', href: 'tel:+917069717408' },
   { icon: Mail, label: 'Email', value: 'surafelbirha@gmail.com', href: 'mailto:surafelbirha@gmail.com' },
-  { icon: Github, label: 'GitHub', value: 'github.com/DevSurafel', href: 'https://github.com/DevSurafel' },
-  { icon: Linkedin, label: 'LinkedIn', value: 'linkedin.com/in/Surafel-Diriba', href: 'https://linkedin.com/in/Surafel-Diriba' },
+  { icon: Github, label: 'GitHub', value: 'github.com/DevSurafel', href: 'https://github.com/DevSurafel', tracked: true },
+  { icon: Linkedin, label: 'LinkedIn', value: 'linkedin.com/in/Surafel-Diriba', href: 'https://linkedin.com/in/Surafel-Diriba', tracked: true },
 ];
 
 const Contact = () => {
@@ -66,7 +66,7 @@ const Contact = () => {
               <item.icon className="w-5 h-5 text-primary shrink-0" />
               <div>
                 <p className="text-sm font-medium text-foreground">{item.label}</p>
-                <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary transition-colors">{item.value}</a>
+                <a href={item.href} data-umami-event={item.tracked ? item.label : undefined} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-primary transition-colors">{item.value}</a>
               </div>
             </div>
           ))}
@@ -113,6 +113,7 @@ const Contact = () => {
           />
           <button 
             type="submit" 
+            data-umami-event="Send Message"
             className="btn-primary w-full inline-flex items-center justify-center gap-2"
             disabled={isSubmitting}
           >

@@ -39,6 +39,7 @@ const Hero = () => {
               rel="noopener noreferrer"
               className="social-icon"
               aria-label={link.label}
+              data-umami-event={link.label}
             >
               <link.icon className="w-5 h-5" />
             </a>
@@ -56,6 +57,7 @@ const Hero = () => {
           </a>
           <a
             href="/assets/resume/Surafel_Resume.pdf"
+            data-umami-event="Resume"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-secondary inline-flex items-center justify-center gap-2"
