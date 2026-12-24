@@ -116,7 +116,6 @@ Edge Function secrets (set with `supabase secrets set ...`, never committed):
 
 ## Acknowledgements
 
-- The first version of this site (June 2025) was a static HTML/CSS page adapted from the personal website of [Varad Bhogayata](https://github.com/varadbhogayata) ([varadbhogayata.github.io](https://varadbhogayata.github.io/)). The site has since been rebuilt in React + TypeScript, and the leftover content from that template (experience entries, project images and logos) has been removed.
 - Technology logos from [Devicon](https://devicon.dev/), icons from [Lucide](https://lucide.dev/).
 
 ## License
