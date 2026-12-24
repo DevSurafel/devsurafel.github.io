@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 ENV_FILE=supabase/functions/.env
-CLI="npx --yes supabase@3.8.0"
+# Use the installed Supabase CLI if there is one, otherwise download it.
+if command -v supabase >/dev/null 2>&1; then CLI=supabase; else CLI="npx --yes supabase@3.8.0"; fi
 REF="${1:-$(sed -n 's/^project_id *= *"\([a-z0-9]*\)".*/\1/p' supabase/config.toml)}"
 
 git check-ignore -q "$ENV_FILE" || { echo "Stopping: $ENV_FILE is not ignored by git."; exit 1; }
@@ -62,6 +63,10 @@ echo "Test message sent. Check Telegram."
 
 echo "Signing in to Supabase (your browser may open)..."
 $CLI projects list >/dev/null 2>&1 || $CLI login
+# Flag names differ between CLI versions.
+HELP=$($CLI functions deploy --help 2>&1 || true)
+if [[ "$HELP" == *--remote* ]]; then PROJECT="--remote=$REF"; else PROJECT="--project-ref=$REF"; fi
+if [[ "$HELP" == *--use-api* ]]; then USE_API="--use-api"; else USE_API=""; fi
 if ! $CLI projects list 2>/dev/null | grep -q "$REF"; then
   echo
   echo "Your Supabase account can't see project $REF. Projects you can use:"
@@ -77,8 +82,8 @@ read -r -p "Continue? [y/N] " OK
 # Only the two Telegram values are uploaded, whatever else the file holds.
 UPLOAD=$(mktemp); trap 'rm -f "$UPLOAD"' EXIT
 grep '^PORTFOLIO_TELEGRAM_' "$ENV_FILE" > "$UPLOAD"
-$CLI secrets set --remote="$REF" --env-file "$UPLOAD"
-$CLI functions deploy notify-visit --remote="$REF" --use-api --no-verify-jwt
+$CLI secrets set "$PROJECT" --env-file "$UPLOAD"
+$CLI functions deploy notify-visit "$PROJECT" $USE_API --no-verify-jwt
 
 echo
 echo "Done. Function address:"
