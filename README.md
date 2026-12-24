@@ -73,6 +73,10 @@ Edge Function secrets (set with `supabase secrets set ...`, never committed):
 | `RESEND_API_KEY` | Resend API key for the notification e-mail (optional) |
 | `CONTACT_TO_EMAIL` | Inbox that receives notifications (optional, has a default) |
 
+### Telegram notifications (optional)
+
+The `notify-visit` Edge Function sends a Telegram message for each visit and each tracked click. Run `bash scripts/setup-telegram.sh` to save the bot token to `supabase/functions/.env` (ignored by git) and publish the function, then build with `VITE_NOTIFY_URL` set to its address. Visitor IP addresses are used only for an approximate location lookup and rate limiting; they are not logged, stored or sent to Telegram.
+
 ## Scripts
 
 | Command | What it does |
