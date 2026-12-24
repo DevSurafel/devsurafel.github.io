@@ -1,4 +1,4 @@
-name: Keep Supabase awake
+name: Supabase keep-awake and weekly summary
 
 # Free Supabase projects are paused after a week with too few database requests.
 on:
@@ -15,3 +15,6 @@ jobs:
     steps:
       - name: Make one small database request
         run: curl -fsS --retry 3 --retry-delay 20 --max-time 30 https://gwilenqogmdwykjuvbzs.supabase.co/functions/v1/send-contact-email
+      - name: Send the weekly Telegram summary if it is due
+        if: always()
+        run: curl -fsS --retry 3 --retry-delay 20 --max-time 60 https://gwilenqogmdwykjuvbzs.supabase.co/functions/v1/notify-visit

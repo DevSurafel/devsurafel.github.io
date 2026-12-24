@@ -77,7 +77,7 @@ When the function runs in the same project as the `contact_messages` table, the 
 
 ### Telegram notifications (optional)
 
-The `notify-visit` Edge Function sends a Telegram message for each visit and each tracked click. Run `bash scripts/setup-telegram.sh` to save the bot token to `supabase/functions/.env` (ignored by git) and publish the function, then build with `VITE_NOTIFY_URL` set to its address. Visitor IP addresses are used only for an approximate location lookup and rate limiting; they are not logged, stored or sent to Telegram.
+The `notify-visit` Edge Function sends a Telegram message for each visit and each tracked click. Run `bash scripts/setup-telegram.sh` to save the bot token to `supabase/functions/.env` (ignored by git) and publish the function, then build with `VITE_NOTIFY_URL` set to its address. Visits are saved in `visit_events` (country, city, device, source; no IP address, deleted after a year) and summarised every Monday. Visitor IP addresses are used only for an approximate location lookup and rate limiting; they are not logged, stored or sent to Telegram.
 
 ## Scripts
 
