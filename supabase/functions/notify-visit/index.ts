@@ -78,10 +78,10 @@ export const handler = async (req: Request): Promise<Response> => {
   if (req.method !== "POST") return reply(405);
   if (req.headers.get("origin") !== ALLOWED_ORIGIN) return reply(403);
 
-  const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
-  const chatId = Deno.env.get("TELEGRAM_CHAT_ID");
+  const token = Deno.env.get("PORTFOLIO_TELEGRAM_BOT_TOKEN");
+  const chatId = Deno.env.get("PORTFOLIO_TELEGRAM_CHAT_ID");
   if (!token || !chatId) {
-    console.error("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID are not configured");
+    console.error("PORTFOLIO_TELEGRAM_BOT_TOKEN / PORTFOLIO_TELEGRAM_CHAT_ID are not configured");
     return reply(500);
   }
 

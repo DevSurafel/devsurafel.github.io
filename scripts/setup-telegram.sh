@@ -21,8 +21,11 @@ $1"; }
 
 TOKEN=""; CHAT_ID=""
 if [ -f "$ENV_FILE" ]; then
-  TOKEN=$(sed -n 's/^TELEGRAM_BOT_TOKEN=//p' "$ENV_FILE")
-  CHAT_ID=$(sed -n 's/^TELEGRAM_CHAT_ID=//p' "$ENV_FILE")
+  # Older versions of this script used names that other bots in the project may use.
+  sed -i.bak -e 's/^TELEGRAM_BOT_TOKEN=/PORTFOLIO_TELEGRAM_BOT_TOKEN=/' -e 's/^TELEGRAM_CHAT_ID=/PORTFOLIO_TELEGRAM_CHAT_ID=/' "$ENV_FILE"
+  rm -f "$ENV_FILE.bak"
+  TOKEN=$(sed -n 's/^PORTFOLIO_TELEGRAM_BOT_TOKEN=//p' "$ENV_FILE")
+  CHAT_ID=$(sed -n 's/^PORTFOLIO_TELEGRAM_CHAT_ID=//p' "$ENV_FILE")
 fi
 if [ -n "$TOKEN" ]; then
   echo "Using the token already in $ENV_FILE."
@@ -47,9 +50,9 @@ print(str(c[-1]['id'])+' '+c[-1].get('first_name','') if c else '')")
 fi
 
 umask 077
-{ [ -f "$ENV_FILE" ] && grep -v '^TELEGRAM_' "$ENV_FILE" || true
-  echo "TELEGRAM_BOT_TOKEN=$TOKEN"
-  echo "TELEGRAM_CHAT_ID=$CHAT_ID"; } > "$ENV_FILE.tmp"
+{ [ -f "$ENV_FILE" ] && grep -v '^PORTFOLIO_TELEGRAM_' "$ENV_FILE" || true
+  echo "PORTFOLIO_TELEGRAM_BOT_TOKEN=$TOKEN"
+  echo "PORTFOLIO_TELEGRAM_CHAT_ID=$CHAT_ID"; } > "$ENV_FILE.tmp"
 mv "$ENV_FILE.tmp" "$ENV_FILE"
 echo "Saved to $ENV_FILE."
 
@@ -66,9 +69,14 @@ if ! $CLI projects list 2>/dev/null | grep -q "$REF"; then
   echo "Run this again with one of their reference IDs:  bash scripts/setup-telegram.sh REFERENCE_ID"
   exit 1
 fi
+echo
+echo "This adds the function notify-visit and two secrets (PORTFOLIO_TELEGRAM_...) to project $REF."
+echo "Other functions, secrets and bots there are not changed."
+read -r -p "Continue? [y/N] " OK
+[[ "$OK" =~ ^[Yy] ]] || { echo "Stopped. Nothing was changed in Supabase."; exit 1; }
 # Only the two Telegram values are uploaded, whatever else the file holds.
 UPLOAD=$(mktemp); trap 'rm -f "$UPLOAD"' EXIT
-grep '^TELEGRAM_' "$ENV_FILE" > "$UPLOAD"
+grep '^PORTFOLIO_TELEGRAM_' "$ENV_FILE" > "$UPLOAD"
 $CLI secrets set --remote="$REF" --env-file "$UPLOAD"
 $CLI functions deploy notify-visit --remote="$REF" --use-api --no-verify-jwt
 
